@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>MCP Connectors</title>
+<style>
+  :root { color-scheme: light dark; font: 1rem system-ui; }
+  body { margin: 0; padding: 1rem; }
+  main { display: grid; gap: .75rem; }
+  h2, p { margin: 0; }
+  img { max-width: 100%; max-height: 65vh; object-fit: contain; }
+  button, a, input, select { font: inherit; }
+  button { cursor: pointer; min-height: 2rem; }
+  nav, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }
+  article { border: 1px solid GrayText; border-radius: .65rem; padding: .8rem; display: grid; gap: .45rem; }
+  .muted { color: GrayText; }
+  .thumbnail img { width: 3rem; height: 2rem; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  [hidden] { display: none !important; }
+</style>
+<main data-app="@@APP@@" aria-busy="true"><p role="status">Waiting for results…</p></main>
+<script>@@SCRIPT@@</script>
+</html>

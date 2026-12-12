@@ -3,11 +3,12 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-Source = Literal["cvbankas", "cvmarket", "cvonline", "autoplius", "autogidas"]
+Source = Literal["cvbankas", "cvmarket", "cvonline", "autoplius", "autogidas", "ss", "otomoto", "autoscout24"]
 JobSource = Literal["cvbankas", "cvmarket", "cvonline"]
-CarSource = Literal["autoplius", "autogidas"]
+CarSource = Literal["autoplius", "autogidas", "ss", "otomoto", "autoscout24"]
 Status = Literal["ok", "empty", "partial", "blocked", "network_error", "layout_changed",
-                 "invalid_url", "not_found", "unsupported_filter"]
+                 "invalid_url", "not_found", "unsupported_filter", "timeout", "unverified",
+                 "disabled", "image_unavailable", "unsupported_media", "payload_too_large"]
 
 
 class Model(BaseModel):
@@ -54,6 +55,23 @@ class CarListing(Model):
     location: str | None = None
     description: str | None = None
     date_posted: str | None = None
+    body_type: str | None = None
+    drivetrain: str | None = None
+    first_registration: str | None = None
+    engine_displacement_cc: int | None = None
+    engine_power_kw: float | None = None
+    engine_power_hp: float | None = None
+    country: str | None = None
+    city: str | None = None
+    seller_type: str | None = None
+    equipment: list[str] | None = None
+    condition_raw: str | None = None
+    vin: str | None = None
+    vin_masked: str | None = None
+    vin_status: str = "unknown"
+    published_make_model: bool = False
+    image_count: int | None = None
+    listing_id: str | None = None
 
 
 Listing = JobListing | CarListing
@@ -75,10 +93,30 @@ class CarSearch(SearchOptions):
     price_to: int | None = Field(default=None, ge=0, le=10000000, strict=True)
     year_from: int | None = Field(default=None, ge=1900, le=2100, strict=True)
     year_to: int | None = Field(default=None, ge=1900, le=2100, strict=True)
+    make: str | None = Field(default=None, min_length=1, max_length=80)
+    model: str | None = Field(default=None, min_length=1, max_length=80)
+    body_types: list[str] = Field(default_factory=list, max_length=12)
+    drivetrains: list[str] = Field(default_factory=list, max_length=6)
+    transmissions: list[str] = Field(default_factory=list, max_length=8)
+    fuel_types: list[str] = Field(default_factory=list, max_length=12)
+    colors: list[str] = Field(default_factory=list, max_length=12)
+    mileage_from: int | None = Field(default=None, ge=0, le=3000000, strict=True)
+    mileage_to: int | None = Field(default=None, ge=0, le=3000000, strict=True)
+    power_kw_from: int | None = Field(default=None, ge=0, le=5000, strict=True)
+    power_kw_to: int | None = Field(default=None, ge=0, le=5000, strict=True)
+    engine_cc_from: int | None = Field(default=None, ge=0, le=20000, strict=True)
+    engine_cc_to: int | None = Field(default=None, ge=0, le=20000, strict=True)
+    vin: str | None = Field(default=None, pattern=r"^[A-HJ-NPR-Za-hj-npr-z0-9]{17}$")
+    has_images: bool | None = None
+    price_currency: Literal["EUR", "PLN"] | None = None
+    include_unknown: bool = False
+    mode: Literal["live", "cache", "prefer_cache"] = "live"
 
     @model_validator(mode="after")
     def ordered_ranges(self):
-        for low, high in ((self.price_from, self.price_to), (self.year_from, self.year_to)):
+        for low, high in ((self.price_from, self.price_to), (self.year_from, self.year_to),
+                          (self.mileage_from, self.mileage_to), (self.power_kw_from, self.power_kw_to),
+                          (self.engine_cc_from, self.engine_cc_to)):
             if low is not None and high is not None and low > high:
                 raise ValueError("Range minimum must not exceed maximum")
         return self
@@ -92,7 +130,7 @@ class SourceError(Model):
 
 
 class SearchResult(Model):
-    source: Source
+    source: Source | Literal["auto24", "mobile"]
     status: Status
     items: list[Listing] = Field(default_factory=list)
     pages_fetched: int = 0
@@ -100,6 +138,13 @@ class SearchResult(Model):
     next_page: int | None = None
     truncated: bool = False
     errors: list[SourceError] = Field(default_factory=list)
+    requested_filters: list[str] = Field(default_factory=list)
+    native_filters_applied: list[str] = Field(default_factory=list)
+    post_filters_applied: list[str] = Field(default_factory=list)
+    unsupported_filters: list[str] = Field(default_factory=list)
+    unknown_field_count: int = 0
+    coverage_complete: bool | None = None
+    freshness: dict | None = None
 
 
 class SearchResponse(Model):

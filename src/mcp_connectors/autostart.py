@@ -46,6 +46,7 @@ def main():
     parser = argparse.ArgumentParser(description="Run visible MCP without a console window")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--browser-channel", choices=("chrome", "chromium"), default="chrome")
+    parser.add_argument("--enable-collection", action="store_true")
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("--port must be between 1 and 65535")
@@ -61,6 +62,8 @@ def main():
         contain_process_tree()
         os.environ["MCP_HEADLESS"] = "false"
         os.environ["MCP_BROWSER_CHANNEL"] = args.browser_channel
+        if args.enable_collection:
+            os.environ["MCP_COLLECTION_ENABLED"] = "1"
         # Explicitly use this installation's dedicated browser profile.
         os.environ["MCP_BROWSER_PROFILE_DIR"] = str(root / ".browser_profiles" / args.browser_channel)
         import uvicorn

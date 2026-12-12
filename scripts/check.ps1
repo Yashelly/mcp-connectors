@@ -8,3 +8,5 @@ if ($LASTEXITCODE -ne 0) { throw "Dependency check failed." }
 if ($LASTEXITCODE -ne 0) { throw "Tests failed." }
 & $VenvPython (Join-Path $PSScriptRoot "smoke.py") --all-transports
 if ($LASTEXITCODE -ne 0) { throw "MCP/browser smoke test failed." }
+& $VenvPython (Join-Path $PSScriptRoot "smoke_media.py")
+if ($LASTEXITCODE -ne 0) { throw "MCP Apps media smoke test failed." }

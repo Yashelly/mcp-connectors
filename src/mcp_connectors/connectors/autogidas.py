@@ -3,7 +3,7 @@ from urllib.parse import urlencode, parse_qs, urlsplit
 from ..models import CarListing, CarSearch
 from ..parsing import clean, text_at, require_title
 from .base import Connector, ConnectorInfo, ParsedPage
-from .car_parsing import make_model, mileage, parameter_values, price_fields, year
+from .car_parsing import engine_fields, make_model, mileage, parameter_values, price_fields, year
 
 
 class AutogidasConnector(Connector):
@@ -32,7 +32,7 @@ class AutogidasConnector(Connector):
             values = [clean(n) for n in node.select("span.parameter-value") if clean(n)]
             location = next((v for v in values if ", " in v and not any(u in v for u in ("kW", "L,"))), None)
             items.append(CarListing(source=self.info.id, url=self.listing_url(node["href"], relative=True),
-                title=title, make=make, model=model, year=year(" ".join(values)), location=location,
+                title=title, make=make, model=model, year=year(" ".join(values)), location=location, country="LT",
                 **price_fields(text_at(node, ".item-price")), **parameter_values(values)))
         if not items:
             self.empty_or_changed(soup, ("Skelbimų, pagal nustatytus kriterijus, nerasta", "Atsiprašome, ko ieškote neradome"))
@@ -51,6 +51,7 @@ class AutogidasConnector(Connector):
         return CarListing(source=self.info.id, url=url, title=title, make=make, model=model,
             year=year(fields.get("Metai")), fuel=fields.get("Kuro tipas"), transmission=fields.get("Pavarų dėžė"),
             mileage_km=mileage(fields.get("Rida")), engine=fields.get("Variklis"),
+            country="LT", published_make_model=bool(make and model), **engine_fields(fields.get("Variklis")),
             description=text_at(soup, '.view-description [itemprop="description"]'),
             location=text_at(soup, ".view-location .user-location"), date_posted=metadata.get("Įkeltas"),
             **price_fields(text_at(soup, ".sticky-price strong")))

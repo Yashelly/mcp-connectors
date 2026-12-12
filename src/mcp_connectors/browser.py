@@ -1,6 +1,7 @@
 """Visible Chromium sessions with a dedicated profile and guarded source tabs."""
 import asyncio
 from contextlib import AsyncExitStack, asynccontextmanager
+from contextvars import ContextVar
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 import logging
@@ -15,6 +16,7 @@ from .security import validate_url
 from .network import NetworkGuard
 
 logger = logging.getLogger(__name__)
+BACKGROUND_FETCH = ContextVar("background_fetch", default=False)
 
 
 @dataclass(frozen=True)
@@ -45,6 +47,9 @@ class BrowserRuntime:
         self._context: BrowserContext | None = None
         self._tabs: dict[frozenset[str], SourceTab] = {}
         self._lock = asyncio.Lock()
+        self._source_locks: dict[frozenset[str], asyncio.Lock] = {}
+        self._visible_slots = asyncio.Semaphore(2)
+        self.active_operations = 0
 
     @property
     def started(self) -> bool:
@@ -120,18 +125,25 @@ class BrowserRuntime:
             async with self.page() as page:
                 yield await self._create_tab(page, hosts)
             return
-        async with self._lock:
-            await self._start()
-            tab = self._tabs.get(hosts)
-            if tab is None or tab.page.is_closed():
-                available = [page for page in self._context.pages if page.url == "about:blank"
-                             and all(page != existing.page for existing in self._tabs.values())]
-                page = available[0] if available else await self._context.new_page()
-                tab = await self._create_tab(page, hosts)
-                self._tabs[hosts] = tab
-            tab.guard.reset()
-            await tab.page.bring_to_front()
-            yield tab
+        source_lock = self._source_locks.setdefault(hosts, asyncio.Lock())
+        async with source_lock, self._visible_slots:
+            async with self._lock:
+                await self._start()
+                tab = self._tabs.get(hosts)
+                if tab is None or tab.page.is_closed():
+                    available = [page for page in self._context.pages if page.url == "about:blank"
+                                 and all(page != existing.page for existing in self._tabs.values())]
+                    page = available[0] if available else await self._context.new_page()
+                    tab = await self._create_tab(page, hosts)
+                    self._tabs[hosts] = tab
+                tab.guard.reset()
+            if not BACKGROUND_FETCH.get():
+                await tab.page.bring_to_front()
+            self.active_operations += 1
+            try:
+                yield tab
+            finally:
+                self.active_operations -= 1
 
     async def _snapshot(self, tab: SourceTab) -> PageSnapshot:
         if tab.guard.errors:
@@ -177,7 +189,8 @@ class BrowserRuntime:
 
     async def fetch(self, url: str, hosts: frozenset[str]) -> PageSnapshot:
         url = validate_url(url, hosts)
-        manual_wait = 0 if self.settings.headless else self.settings.verification_timeout_s
+        wait_for_user = not BACKGROUND_FETCH.get()
+        manual_wait = 0 if self.settings.headless or not wait_for_user else self.settings.verification_timeout_s
         for attempt in range(2):
             tab = None
             try:
@@ -193,7 +206,7 @@ class BrowserRuntime:
                             tab.status = 200
                             await tab.page.goto(url, wait_until="domcontentloaded")
                             await tab.page.wait_for_timeout(800)
-                            return await self._read_or_wait(tab)
+                            return await self._read_or_wait(tab, wait=wait_for_user)
                         except PlaywrightError as error:
                             if tab.guard.errors:
                                 raise tab.guard.errors[0] from error
@@ -202,7 +215,7 @@ class BrowserRuntime:
                                     inspect_page(await tab.page.content(), tab.status, tab.page.url)
                                 except ConnectorError as blocked:
                                     if blocked.detail.code == "blocked":
-                                        return await self._read_or_wait(tab)
+                                        return await self._read_or_wait(tab, wait=wait_for_user)
                                     raise
                             raise ConnectorError("network_error", str(error).split("Call log:")[0].strip()[:400], url) from error
             except TimeoutError:

@@ -13,6 +13,11 @@ default; additional remote countries/regions can be selected in the options.
 It is disabled until `MCP_LINKEDIN_URL` is configured and does not change the
 existing public job/car search defaults.
 
+[Career and automotive intelligence](docs/INTELLIGENCE.md) adds public ATS
+boards, opt-in collection, locally observed listing history, and MCP Apps
+with vehicle photo retrieval. The validation record distinguishes transport
+and browser tests from ChatGPT rendering and model-image verification.
+
 Intended for self-hosting on home servers, personal PCs, or other Windows hosts
 with a public IP address. This describes the host's Internet connection; the MCP
 endpoint remains bound to loopback (`127.0.0.1`) by default.

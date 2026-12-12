@@ -10,7 +10,7 @@ import os
 
 from mcp import Client, StdioServerParameters
 
-EXPECTED = {"cvbankas", "cvonline", "autogidas", "cvmarket", "autoplius", "linkedin"}
+EXPECTED = {"cvbankas", "cvonline", "autogidas", "cvmarket", "autoplius", "linkedin", "ss", "otomoto", "autoscout24"}
 
 
 def unpack(result):
@@ -32,9 +32,19 @@ async def check(http_url: str | None) -> None:
     async with asyncio.timeout(60):
         async with Client(target, read_timeout_seconds=45) as client:
             names = {tool.name for tool in (await client.list_tools()).tools}
-            assert names == {"health", "list_connectors", "browser_check", "search_jobs", "search_cars", "get_listing",
+            assert names >= {"health", "list_connectors", "browser_check", "search_jobs", "search_cars", "get_listing",
                              "linkedin_status", "linkedin_search_jobs", "linkedin_get_job_details",
-                             "linkedin_get_person_profile", "linkedin_get_company_profile"}, names
+                             "linkedin_get_person_profile", "linkedin_get_company_profile",
+                             "search_company_jobs", "get_job_history"}, names
+            assert "media_render_demo" not in names, names
+            descriptors = {entry.name: entry for entry in (await client.list_tools()).tools}
+            for name in ("show_gallery", "show_car_cards", "show_market_comparison", "show_career_cards"):
+                descriptor = descriptors[name]
+                assert descriptor.output_schema is not None, name
+                resource = (await client.read_resource(descriptor.meta["ui"]["resourceUri"])).contents[0]
+                assert resource.mime_type == "text/html;profile=mcp-app", name
+            cards = await client.call_tool("show_car_cards", {"listing_ids": ["0" * 32]})
+            assert cards.structured_content == {"items": []}, cards
             status = unpack(await client.call_tool("health", {}))
             assert status["status"] == "ok", status
             expected_headless = status["headless"]

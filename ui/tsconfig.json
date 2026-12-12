@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "none",
+    "strict": true,
+    "outFile": "../src/mcp_connectors/ui/widget.js",
+    "noEmitOnError": true
+  },
+  "files": ["widget.ts"]
+}

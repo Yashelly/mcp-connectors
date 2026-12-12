@@ -1,0 +1,12 @@
+{
+  "companies": [
+    {"company_id": "stripe", "name": "Stripe", "official_website": "https://stripe.com/jobs",
+     "boards": [{"provider": "greenhouse", "token": "stripe"}]},
+    {"company_id": "palantir", "name": "Palantir", "official_website": "https://www.palantir.com/careers/",
+     "boards": [{"provider": "lever", "token": "palantir"}]},
+    {"company_id": "linear", "name": "Linear", "official_website": "https://linear.app/careers",
+     "boards": [{"provider": "ashby", "token": "linear"}]},
+    {"company_id": "bosch", "name": "Bosch Group", "official_website": "https://www.bosch.com/careers/",
+     "boards": [{"provider": "smartrecruiters", "token": "BoschGroup"}]}
+  ]
+}
