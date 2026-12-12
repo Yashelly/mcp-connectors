@@ -2,7 +2,8 @@ param(
     [ValidateSet("Install", "Status", "Stop", "Start", "Remove", "Export")]
     [string]$Action = "Install",
     [ValidateRange(1, 65535)][int]$Port = 8765,
-    [ValidateSet("chrome", "chromium")][string]$BrowserChannel = "chrome"
+    [ValidateSet("chrome", "chromium")][string]$BrowserChannel = "chrome",
+    [switch]$EnableCollection
 )
 $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
@@ -23,6 +24,7 @@ if ($Action -in @("Install", "Export")) {
     $VenvPython = Join-Path $ProjectRoot ".venv\Scripts\pythonw.exe"
     if (-not (Test-Path -LiteralPath $VenvPython)) { throw "Run scripts\setup.ps1 first." }
     $Arguments = '-m mcp_connectors.autostart --browser-channel {0} --port {1}' -f $BrowserChannel, $Port
+    if ($EnableCollection) { $Arguments += " --enable-collection" }
     $TaskAction = New-ScheduledTaskAction -Execute $VenvPython -Argument $Arguments -WorkingDirectory $ProjectRoot
     $Principal = New-ScheduledTaskPrincipal -UserId $UserSid -LogonType Interactive -RunLevel Limited
     $LogonTrigger = New-ScheduledTaskTrigger -AtLogOn -User $UserSid

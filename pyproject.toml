@@ -13,6 +13,7 @@ dependencies = [
     "playwright==1.63.0",
     "beautifulsoup4==4.14.3",
     "pydantic==2.13.5",
+    "Pillow==12.2.0",
     "pywin32==312; sys_platform == 'win32'",
 ]
 
@@ -21,3 +22,6 @@ mcp-connectors = "mcp_connectors.server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+mcp_connectors = ["ui/*.html", "ui/*.js"]
