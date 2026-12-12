@@ -312,3 +312,47 @@ field-only change. Autogidas color extraction is not implemented.
   passed to upstream; any warnings that LinkedIn drops them are retained. The
   change does not claim live verification of every filter, every country,
   every page count, or eligibility to work from Lithuania for remote vacancies.
+
+## Intelligence platform: December 12, 2026
+
+- **Implemented and live-verified:** a real MCP client collected 733 public
+  Greenhouse postings from Stripe and 30 Ashby postings from Linear. A Lever
+  check collected 50 Palantir postings over two pages before a timeout. Another
+  run recovered five records through the smaller first-page request. The
+  coverage explicitly remained partial. A fresh MCP process read the persisted
+  job history after a restart. Public SmartRecruiters list and detail
+  endpoints returned Bosch Group postings and published application links.
+- **Implemented and live-verified:** search, detail, ordered photo references
+  and actual image bytes for Autoplius, SS.com, OTOMOTO and AutoScout24 using
+  visible Chromium and a separate temporary profile. The observed gallery
+  sizes on the final recorded run were 10, 18, 12 and 30 respectively. Three
+  sources returned JPEG and AutoScout24 returned WebP. The reference cap is
+  30. A prior local page inspection verified distinct second pages for OTOMOTO
+  and AutoScout24 and a next-page link for SS.com.
+- **Blocked by external source:** Autogidas search returned cards in visible
+  mode, but detail stopped at its verification prompt. Auto24 and Mobile.de
+  public requests received HTTP 403. No automated verification was attempted.
+- **Implemented and fixture-verified:** migration 1, WAL persistence, concurrent
+  writes, unchanged observations, historical prices, cache metadata, lease
+  recovery, foreign URL and private DNS rejection, scoped filters, VIN
+  deduplication, stale snapshot exclusion, ECB provenance and bounded raster
+  decoding. The ECB public XML separately returned a December 11 PLN reference
+  rate. These checks do not represent a complete market sample.
+- **Implemented and fixture-verified:** a real MCP client received valid PNG
+  bytes and read the declared MCP Apps HTML resource. Sandboxed, offline
+  Chromium rendered the image and exercised selection and the manual fallback.
+  The ordinary server tool list excludes the test tool.
+- **Implemented but live verification pending:** ChatGPT rendering, widget
+  file selection and upload, model visibility, and preservation of image
+  context in a follow-up. The configured Secure MCP Tunnel reported
+  `tunnel_client_not_seen`. The Windows host reported no interactive user
+  session after reboot, and its three existing MCP tasks were ready with no
+  listeners. No deployment changes were made to that host during this check.
+- `scripts/check.ps1` passed 80 tests, dependency checks, real stdio and
+  Streamable HTTP tool/resource discovery, offline browser checks and the
+  sandboxed media smoke check.
+- **Not implemented:** Workday, Teamtailor, Work in Lithuania, EURES, and
+  MeetFrank adapters, per-listing LinkedIn normalization, complete native
+  filter coverage, and a complete visual comparison workflow across selected
+  cards. Source-specific limitations and Windows commands are in
+  [INTELLIGENCE.md](INTELLIGENCE.md).

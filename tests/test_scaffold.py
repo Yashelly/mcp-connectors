@@ -27,7 +27,8 @@ class ConnectorTests(unittest.IsolatedAsyncioTestCase):
         browser = BrowserRuntime(Settings(headless=True))
         try:
             registry = create_connectors(browser)
-            self.assertEqual(set(registry), {"cvbankas", "cvonline", "autogidas", "cvmarket", "autoplius"})
+            self.assertEqual(set(registry), {"cvbankas", "cvonline", "autogidas", "cvmarket", "autoplius", "ss",
+                                             "otomoto", "autoscout24"})
             self.assertFalse(browser.started)
             for adapter in registry.values():
                 self.assertEqual(adapter.describe()["status"], "implemented")
